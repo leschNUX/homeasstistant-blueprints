@@ -1,0 +1,401 @@
+blueprint:
+  name: AWTRIX NG Fahrzeit (Waze)
+  description: >
+    Zeigt die Fahrzeit aus einer Waze-Entität und darunter einen Balken, der
+    Stau bzw. Fahrzeiterhöhung gegenüber der normalen Fahrzeit darstellt.
+    Für mehrere Strecken den Blueprint mehrfach mit eigenem App-Namen anlegen.
+  domain: automation
+  input:
+    basis:
+      name: Grundeinstellungen
+      icon: mdi:car
+      collapsed: false
+      input:
+        waze_entity:
+          name: Waze-Entität (Fahrzeit in Minuten)
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+        baseline_min:
+          name: Normale Fahrzeit ohne Stau (Minuten)
+          selector:
+            number:
+              min: 1
+              max: 600
+              step: 0.5
+              mode: box
+        mqtt_prefix:
+          name: MQTT-Präfix der Uhr
+          default: awtrixNG
+          selector:
+            text:
+        app_name:
+          name: App-Name (pro Strecke eindeutig)
+          default: fahrzeit
+          selector:
+            text:
+        update_minutes:
+          name: Aktualisierung (Minuten)
+          default: 5
+          selector:
+            number:
+              min: 1
+              max: 30
+              mode: box
+        stale_minutes:
+          name: Lebensdauer der App (Minuten)
+          description: Ohne neue Daten danach Markierung bzw. Entfernung
+          default: 20
+          selector:
+            number:
+              min: 5
+              max: 240
+              mode: box
+        expiry_mode:
+          name: Verhalten nach Ablauf
+          default: mark
+          selector:
+            select:
+              options:
+                - label: Roter Rahmen (markieren)
+                  value: mark
+                - label: App entfernen
+                  value: remove
+    zeitfenster:
+      name: Zeitfenster
+      icon: mdi:clock-outline
+      collapsed: true
+      input:
+        use_window:
+          name: Nur im Zeitfenster anzeigen
+          default: false
+          selector:
+            boolean:
+        time_start:
+          name: Beginn
+          default: "05:30:00"
+          selector:
+            time:
+        time_end:
+          name: Ende
+          default: "09:00:00"
+          selector:
+            time:
+        weekdays:
+          name: Wochentage
+          default: [mon, tue, wed, thu, fri]
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Montag
+                  value: mon
+                - label: Dienstag
+                  value: tue
+                - label: Mittwoch
+                  value: wed
+                - label: Donnerstag
+                  value: thu
+                - label: Freitag
+                  value: fri
+                - label: Samstag
+                  value: sat
+                - label: Sonntag
+                  value: sun
+    anzeige:
+      name: Anzeige und Layout
+      icon: mdi:monitor-dashboard
+      collapsed: true
+      input:
+        unit_text:
+          name: Einheit hinter der Fahrzeit
+          default: min
+          selector:
+            select:
+              options:
+                - label: Keine
+                  value: none
+                - label: min
+                  value: min
+                - label: m
+                  value: m
+        icon_id:
+          name: Icon-ID (leer = kein Icon)
+          description: ID eines auf der Uhr gespeicherten Icons, zum Beispiel ein Auto
+          default: ""
+          selector:
+            text:
+        icon_x:
+          name: Icon Position X
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 24
+              mode: box
+        text_offset_x:
+          name: Text-Verschiebung X (Pixel)
+          default: 0
+          selector:
+            number:
+              min: -16
+              max: 16
+              mode: box
+        bar_mode:
+          name: Balken-Darstellung
+          default: delay
+          selector:
+            select:
+              options:
+                - label: Verzögerungsbalken (Minuten über Normal)
+                  value: delay
+                - label: Verlauf (letzte Messungen)
+                  value: history
+        bar_pixels:
+          name: Anzahl Punkte
+          default: 32
+          selector:
+            number:
+              min: 1
+              max: 32
+              mode: box
+        bar_x:
+          name: Balken Start X
+          description: Mit Icon links zum Beispiel 8 und 24 Punkte
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 31
+              mode: box
+        bar_y:
+          name: Balken Zeile Y
+          default: 7
+          selector:
+            number:
+              min: 0
+              max: 7
+              mode: box
+        minutes_per_pixel:
+          name: Minuten Verspätung pro Punkt (Verzögerungsbalken)
+          default: 2
+          selector:
+            number:
+              min: 0.5
+              max: 30
+              step: 0.5
+              mode: box
+        show_ok_pixel:
+          name: Bei keiner Verspätung einen grünen Punkt zeigen
+          default: true
+          selector:
+            boolean:
+        show_bg:
+          name: Hintergrund-Punkte zeigen
+          default: true
+          selector:
+            boolean:
+        bg_color:
+          name: Farbe der Hintergrund-Punkte
+          default: [25, 25, 25]
+          selector:
+            color_rgb:
+    farben:
+      name: Farben
+      icon: mdi:palette
+      collapsed: true
+      input:
+        thresholds:
+          name: Schwellwerte (% über normaler Fahrzeit, kommagetrennt)
+          description: N Schwellen ergeben N+1 Farben
+          default: "10,25,50"
+          selector:
+            text:
+        colors:
+          name: Farben (Hex, kommagetrennt, von gut nach schlecht)
+          default: "#00DD55,#FFFF00,#FF8800,#FF0000"
+          selector:
+            text:
+    verlauf:
+      name: Verlauf (nur für Darstellung "Verlauf")
+      icon: mdi:chart-line
+      collapsed: true
+      input:
+        history_entity:
+          name: input_text-Helfer für Messwerte
+          description: Max. Länge 255 Zeichen. Leer lassen, wenn der Verlauf nicht genutzt wird
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: input_text
+        sample_minutes:
+          name: Messung alle … Minuten speichern
+          default: 5
+          selector:
+            number:
+              min: 1
+              max: 60
+              mode: box
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+trigger:
+  - platform: state
+    entity_id: !input waze_entity
+    not_to:
+      - unavailable
+      - unknown
+  - platform: homeassistant
+    event: start
+  - platform: time_pattern
+    minutes: "/1"
+
+variables:
+  waze_e: !input waze_entity
+  base: !input baseline_min
+  prefix: !input mqtt_prefix
+  app_name: !input app_name
+  update_minutes: !input update_minutes
+  stale_minutes: !input stale_minutes
+  expiry_mode: !input expiry_mode
+  use_window: !input use_window
+  t_start: !input time_start
+  t_end: !input time_end
+  weekdays: !input weekdays
+  unit_text: !input unit_text
+  icon_id: !input icon_id
+  icon_x: !input icon_x
+  text_offset_x: !input text_offset_x
+  bar_mode: !input bar_mode
+  bar_n: !input bar_pixels
+  bar_x: !input bar_x
+  bar_y: !input bar_y
+  mpp: !input minutes_per_pixel
+  show_ok_pixel: !input show_ok_pixel
+  show_bg: !input show_bg
+  bg_rgb: !input bg_color
+  thresholds: !input thresholds
+  colors: !input colors
+  hist_e: !input history_entity
+  sample_minutes: !input sample_minutes
+  cur: "{{ states(waze_e) | float(0) }}"
+  do_sample: >
+    {{ bar_mode == 'history' and hist_e != '' and
+       trigger.platform == 'time_pattern' and
+       now().minute % (sample_minutes | int(5)) == 0 }}
+  in_window: >
+    {% if not use_window %}{{ true }}{% else %}
+      {% set t = now().strftime('%H:%M:%S') %}
+      {% set day = ['mon','tue','wed','thu','fri','sat','sun'][now().weekday()] %}
+      {% set ok_t = (t >= t_start and t < t_end) if t_start < t_end
+                    else (t >= t_start or t < t_end) %}
+      {{ day in weekdays and ok_t }}
+    {% endif %}
+  hist_old: >
+    {% set ns = namespace(l=[]) %}
+    {% if hist_e != '' %}
+      {% for s in states(hist_e).split(',') %}
+        {% set v = s | trim | float(none) %}
+        {% if v is not none %}{% set ns.l = ns.l + [v] %}{% endif %}
+      {% endfor %}
+    {% endif %}
+    {{ ns.l }}
+  hist_new: >
+    {{ ((hist_old + [cur]) if do_sample else hist_old)[-(bar_n | int(32)):] }}
+  hist_str: "{{ hist_new | map('round', 0) | map('int') | join(',') }}"
+  bg_hex: "{{ '#%02X%02X%02X' | format(bg_rgb[0], bg_rgb[1], bg_rgb[2]) }}"
+
+condition:
+  - condition: template
+    value_template: >
+      {{ states(waze_e) | is_number and
+         (trigger.platform != 'time_pattern' or do_sample or
+          now().minute % (update_minutes | int(5)) == 0) }}
+
+action:
+  - if:
+      - condition: template
+        value_template: "{{ do_sample }}"
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ hist_e }}"
+        data:
+          value: "{{ hist_str }}"
+
+  - if:
+      - condition: template
+        value_template: "{{ in_window }}"
+    then:
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/cmd/apps/pushed/{{ app_name }}"
+          qos: 0
+          retain: false
+          payload: >-
+            {% macro col(p, th, cl) -%}
+              {%- set n = namespace(i=0) -%}
+              {%- for x in th -%}
+                {%- if p >= x -%}{%- set n.i = loop.index -%}{%- endif -%}
+              {%- endfor -%}
+              {{- cl[n.i] if n.i < cl | length else cl[-1] -}}
+            {%- endmacro %}
+            {% set th = thresholds.split(',') | map('trim') | map('float') | list %}
+            {% set cl = colors.split(',') | map('trim') | list %}
+            {% set b = base | float(1) if base | float(0) > 0 else 1.0 %}
+            {% set step = mpp | float(2) if mpp | float(0) > 0 else 2.0 %}
+            {% set n_px = bar_n | int(32) %}
+            {% set x0 = bar_x | int(0) %}
+            {% set y0 = bar_y | int(7) %}
+            {% set delay = cur - b %}
+            {% set pct = delay / b * 100 %}
+            {% set ns = namespace(d=[]) %}
+            {% if bar_mode == 'history' %}
+              {% for k in range(n_px) %}
+                {% if k < hist_new | length %}
+                  {% set c = col((hist_new[k] - b) / b * 100, th, cl) | trim %}
+                {% elif show_bg %}{% set c = bg_hex %}
+                {% else %}{% set c = '' %}{% endif %}
+                {% if c != '' %}
+                  {% set ns.d = ns.d + [['pixel', x0 + k, y0, c]] %}
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              {% if delay <= 0 %}
+                {% set lit = 1 if show_ok_pixel else 0 %}
+              {% else %}
+                {% set lit = [((delay / step) | round(0, 'ceil') | int), n_px] | min %}
+              {% endif %}
+              {% for k in range(1, n_px + 1) %}
+                {% if k <= lit %}
+                  {% set c = cl[0] if delay <= 0 else col(k * step / b * 100, th, cl) | trim %}
+                {% elif show_bg %}{% set c = bg_hex %}
+                {% else %}{% set c = '' %}{% endif %}
+                {% if c != '' %}
+                  {% set ns.d = ns.d + [['pixel', x0 + k - 1, y0, c]] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {% set unit = '' if unit_text == 'none' else unit_text %}
+            {% set p = {
+              'text': ((cur | round(0) | int) | string) ~ unit,
+              'textColor': col(pct, th, cl) | trim,
+              'textOffsetX': text_offset_x | int(0),
+              'draw': ns.d,
+              'lifetimeMs': (stale_minutes | int(20)) * 60000,
+              'lifetimeExpiry': expiry_mode
+            } %}
+            {% if icon_id | trim != '' %}
+              {% set p = dict(p, icons=[{'icon': icon_id | trim, 'x': icon_x | int(0), 'y': 0}]) %}
+            {% endif %}
+            {{ p | to_json }}
+    else:
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/cmd/apps/pushed/{{ app_name }}"
+          qos: 0
+          retain: false
