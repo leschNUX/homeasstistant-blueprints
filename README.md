@@ -1,6 +1,7 @@
 # AWTRIX NG Fahrzeit (Waze) – Home Assistant Blueprint
 
-[![Blueprint in Home Assistant öffnen](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/leschNUX/homeasstistant-blueprints/blob/main/awtrix_ng_fahrzeit.yaml)
+[![Blueprint in Home Assistant öffnen](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/leschNUX/homeasstistant-blueprints
+/blob/main/awtrix_ng_fahrzeit.yaml)
 
 Blueprint für **AWTRIX NG** (zum Beispiel Ulanzi TC001, 32×8 Pixel). Er zeigt die Fahrzeit aus einer Waze-Entität an. Darunter stellt ein Punktebalken dar, wie stark die Fahrzeit durch Stau über der normalen Fahrzeit liegt. Du kannst den Blueprint für mehrere Strecken anlegen, jeweils mit eigenem App-Namen.
 
@@ -12,8 +13,8 @@ Blueprint für **AWTRIX NG** (zum Beispiel Ulanzi TC001, 32×8 Pixel). Er zeigt 
   - **Verlauf:** Jeder Punkt ist eine zurückliegende Messung, die älteste links. Die Farbe zeigt die Verspätung dieser Messung.
 - Farbstufen über Schwellwerte in Prozent über der normalen Fahrzeit
 - Optionales Zeitfenster mit Wochentagen, zum Beispiel nur morgens auf dem Arbeitsweg. Außerhalb entfernt der Blueprint die App von der Uhr.
-- Layout, Icon, Einheit, Textposition, Farben und Lebensdauer sind einstellbar
-- Anzeige veralteter Werte durch roten Rahmen oder Entfernen der App
+- Layout, Icon, Einheit, Textposition und Farben sind einstellbar
+- Verhalten bei fehlenden Daten wählbar: roter Rahmen, App entfernen oder nie ablaufen lassen
 
 Die Waze-Integration liefert nur die Gesamtfahrzeit in Minuten, keine Staustellen entlang der Strecke. Die Punkte zeigen deshalb die Erhöhung gegenüber deiner normalen Fahrzeit und nicht einzelne Streckenabschnitte.
 
@@ -45,8 +46,8 @@ Die Waze-Integration liefert nur die Gesamtfahrzeit in Minuten, keine Staustelle
 | `mqtt_prefix` | `awtrixNG` | MQTT-Präfix der Uhr |
 | `app_name` | `fahrzeit` | Name der App, pro Strecke eindeutig |
 | `update_minutes` | 5 | Aktualisierungsintervall |
-| `stale_minutes` | 20 | Lebensdauer der App ohne neue Daten |
-| `expiry_mode` | `mark` | Nach Ablauf: roter Rahmen oder Entfernen |
+| `stale_minutes` | 20 | Lebensdauer der App ohne neue Daten (bei `none` ignoriert) |
+| `expiry_mode` | `mark` | Nach Ablauf: roter Rahmen (`mark`), App entfernen (`remove`) oder nie ablaufen lassen (`none`) |
 
 ### Zeitfenster
 
@@ -113,7 +114,8 @@ Die Apps laufen dann nacheinander im Rotationsprogramm der Uhr. Mit dem Zeitfens
 
 - Waze wird standardmäßig alle fünf Minuten abgefragt, häufigeres Aktualisieren bringt keine neuen Werte.
 - Beim Verlauf wird alle `sample_minutes` Minuten ein Messwert gespeichert. Der Verlauf bleibt nach einem Neustart erhalten.
-- Außerhalb des Zeitfensters sendet der Blueprint bei jedem Durchlauf eine leere Nachricht an das Topic der App. Das entfernt die App, falls sie noch existiert.
+- Mit `expiry_mode: none` bleibt der letzte Wert auch bei Ausfall von Waze oder Home Assistant sichtbar und kann dann veraltet sein.
+- Außerhalb des Zeitfensters sendet der Blueprint bei jedem Durchlauf eine leere Nachricht an das Topic der App. Das entfernt die App, falls sie noch existiert, unabhängig vom Ablaufverhalten.
 - Nicht auf allen Uhren getestet. Positionen und Farben können Feinschliff brauchen.
 
 ## Fehlersuche
