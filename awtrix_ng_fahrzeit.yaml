@@ -45,7 +45,7 @@ blueprint:
               mode: box
         stale_minutes:
           name: Lebensdauer der App (Minuten)
-          description: Ohne neue Daten danach Markierung bzw. Entfernung
+          description: Wird bei "Nie ablaufen lassen" ignoriert
           default: 20
           selector:
             number:
@@ -54,6 +54,9 @@ blueprint:
               mode: box
         expiry_mode:
           name: Verhalten nach Ablauf
+          description: >
+            Gilt, wenn keine neuen Daten mehr ankommen. "Nie ablaufen lassen"
+            zeigt den letzten Wert unbegrenzt weiter.
           default: mark
           selector:
             select:
@@ -62,6 +65,8 @@ blueprint:
                   value: mark
                 - label: App entfernen
                   value: remove
+                - label: Nie ablaufen lassen
+                  value: none
     zeitfenster:
       name: Zeitfenster
       icon: mdi:clock-outline
@@ -385,10 +390,13 @@ action:
               'text': ((cur | round(0) | int) | string) ~ unit,
               'textColor': col(pct, th, cl) | trim,
               'textOffsetX': text_offset_x | int(0),
-              'draw': ns.d,
-              'lifetimeMs': (stale_minutes | int(20)) * 60000,
-              'lifetimeExpiry': expiry_mode
+              'draw': ns.d
             } %}
+            {% if expiry_mode != 'none' %}
+              {% set p = dict(p,
+                    lifetimeMs=(stale_minutes | int(20)) * 60000,
+                    lifetimeExpiry=expiry_mode) %}
+            {% endif %}
             {% if icon_id | trim != '' %}
               {% set p = dict(p, icons=[{'icon': icon_id | trim, 'x': icon_x | int(0), 'y': 0}]) %}
             {% endif %}
