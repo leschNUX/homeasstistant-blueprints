@@ -1,7 +1,6 @@
 # AWTRIX NG Fahrzeit (Waze) – Home Assistant Blueprint
 
-[![Blueprint in Home Assistant öffnen](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/leschNUX/homeasstistant-blueprints
-/blob/main/awtrix_ng_fahrzeit.yaml)
+[![Blueprint in Home Assistant öffnen](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/leschNUX/homeasstistant-blueprints/blob/main/awtrix_ng_fahrzeit.yaml)
 
 Blueprint für **AWTRIX NG** (zum Beispiel Ulanzi TC001, 32×8 Pixel). Er zeigt die Fahrzeit aus einer Waze-Entität an. Darunter stellt ein Punktebalken dar, wie stark die Fahrzeit durch Stau über der normalen Fahrzeit liegt. Du kannst den Blueprint für mehrere Strecken anlegen, jeweils mit eigenem App-Namen.
 
